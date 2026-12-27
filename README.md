@@ -23,6 +23,8 @@ Pour essayer la synchronisation : ouvrir l'app dans deux navigateurs différents
 
 Raccourci : touche `N` pour une nouvelle opération.
 
+Données de démonstration : Réglages, « Ajouter les données de démonstration ». Quatre comptes en euros et en ariary, trois mois d'opérations jusqu'à aujourd'hui avec virements, et trois budgets (un dépassé, un à 90 %). Elles s'ajoutent aux données existantes, se synchronisent comme une saisie, et se retirent avec « Tout effacer ».
+
 ## Tester
 
 ```
