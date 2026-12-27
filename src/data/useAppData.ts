@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useSyncExternalStore } from 'react'
 import type { Account, Budget, Category, Transaction } from '../../shared/types'
 import { getSyncSnapshot, subscribeSync, type SyncSnapshot } from '../sync/engine'
-import { db, loadClientState, parseStored } from './db'
+import { db, parseStored, readClientState } from './db'
 
 export type AppData = {
   accounts: Account[]
@@ -14,15 +14,15 @@ export type AppData = {
 }
 
 async function readAppData(): Promise<AppData> {
-  const state = await loadClientState()
+  const state = await readClientState()
   const rows = await db.records.toArray()
   const data: AppData = {
     accounts: [],
     categories: [],
     transactions: [],
     budgets: [],
-    timeZone: state.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-    deviceId: state.deviceId,
+    timeZone: state?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    deviceId: state?.deviceId ?? '',
   }
   for (const row of rows) {
     const record = parseStored(row)

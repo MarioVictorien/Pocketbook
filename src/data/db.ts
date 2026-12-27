@@ -78,6 +78,15 @@ function randomDeviceId(): string {
   return crypto.randomUUID().replace(/-/g, '').slice(0, 16)
 }
 
+/** Lecture seule, utilisable dans une requête vivante (Dexie y interdit toute écriture). */
+export async function readClientState(): Promise<ClientState | null> {
+  const parsed = clientStateSchema.safeParse(await db.meta.get('state'))
+  if (!parsed.success) {
+    return null
+  }
+  return parsed.data
+}
+
 /** Lit l'état local ; au premier lancement, le crée et pose les catégories par défaut. */
 export async function loadClientState(): Promise<ClientState> {
   return db.transaction('rw', db.meta, db.records, async () => {
