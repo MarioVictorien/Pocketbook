@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "description": "Suivi de finances personnelles, hors ligne et synchronisé",
   "scripts": {
-    "test": "vitest run",
+    "test": "node scripts/run-tests.js",
     "dev": "concurrently --names front,serveur --prefix-colors cyan,magenta \"npm:dev:front\" \"npm:dev:server\"",
     "dev:front": "vite",
     "dev:server": "node --watch --env-file=.env server/index.ts",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file=.env server/index.ts",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "node scripts/run-tests.js --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write ."

@@ -46,20 +46,22 @@ function matchesFilters(item: TransactionItem, filters: TransactionFilters): boo
   return normalizeForSearch(transaction.note).includes(normalizeForSearch(filters.search));
 }
 
-export function listMonthTransactions(
-  transactions: TransactionItem[],
+export function listMonthTransactions<Item extends TransactionItem>(
+  transactions: Item[],
   month: IsoMonth,
   filters: TransactionFilters,
-): TransactionItem[] {
+): Item[] {
   return transactions
     .filter((item) => isInMonth(item.data.date, month) && matchesFilters(item, filters))
     .sort(compareMostRecentFirst);
 }
 
-export type DayGroup = { day: IsoDay; items: TransactionItem[] };
+export type DayGroup<Item extends TransactionItem> = { day: IsoDay; items: Item[] };
 
-export function groupByDay(sortedTransactions: TransactionItem[]): DayGroup[] {
-  const groups: DayGroup[] = [];
+export function groupByDay<Item extends TransactionItem>(
+  sortedTransactions: Item[],
+): DayGroup<Item>[] {
+  const groups: DayGroup<Item>[] = [];
   for (const item of sortedTransactions) {
     const lastGroup = groups.at(-1);
     if (lastGroup && lastGroup.day === item.data.date) {

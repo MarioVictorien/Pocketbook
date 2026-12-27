@@ -1,4 +1,3 @@
-import { realpathSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
@@ -8,14 +7,13 @@ import { readPort } from './shared/ports.ts';
 export default defineConfig(({ mode, command }) => {
   const environment = loadEnv(mode, process.cwd(), '');
   const isTestRun = process.env.VITEST === 'true';
-  // Windows : un terminal ouvert sur « c: » en minuscule charge Vitest deux fois sans ce chemin réel.
-  const root = realpathSync.native(process.cwd());
   const plugins = [react(), tailwindcss()];
 
   if (isTestRun || command === 'build') {
     return {
-      root,
       plugins,
+      // Un seul fichier, voulu : l'app doit être entièrement en cache dès la première visite.
+      build: { chunkSizeWarningLimit: 800 },
       test: {
         setupFiles: ['fake-indexeddb/auto'],
         include: ['tests/**/*.test.{ts,tsx}'],
@@ -44,7 +42,6 @@ export default defineConfig(({ mode, command }) => {
   const port = readPort(environment, 'FRONT_PORT');
 
   return {
-    root,
     plugins,
     server: { port, strictPort: true, proxy },
     preview: { port, strictPort: true, proxy },

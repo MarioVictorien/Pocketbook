@@ -30,6 +30,7 @@ export const categoryIconSchema = z.enum([
   'phone',
   'plane',
   'paw',
+  'baby',
   'wallet',
   'briefcase',
   'trending',
