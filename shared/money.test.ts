@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { amountToInput, currencySymbol, formatAmount, parseAmount } from './money'
+import { amountToInput, currencySymbol, formatAmount, parseAmount, parseOpeningBalance } from './money'
 
 // Intl et l'usage français séparent les milliers par une espace fine insécable.
 const NNBSP = '\u202f'
@@ -42,6 +42,21 @@ describe('parseAmount', () => {
 
   it('refuse un montant qui dépasse les entiers sûrs', () => {
     expect(parseAmount('99999999999999999', 'MGA')).toEqual({ ok: false, error: 'Montant trop grand.' })
+  })
+})
+
+describe('parseOpeningBalance', () => {
+  it('accepte vide, zéro et négatif', () => {
+    expect(parseOpeningBalance('', 'EUR')).toEqual({ ok: true, value: 0 })
+    expect(parseOpeningBalance('0,00', 'EUR')).toEqual({ ok: true, value: 0 })
+    expect(parseOpeningBalance('-12,50', 'EUR')).toEqual({ ok: true, value: -1250 })
+    expect(parseOpeningBalance('−1 000', 'MGA')).toEqual({ ok: true, value: -1000 })
+    expect(parseOpeningBalance('1 000', 'MGA')).toEqual({ ok: true, value: 1000 })
+  })
+
+  it('garde les autres règles de saisie', () => {
+    expect(parseOpeningBalance('1,5', 'MGA').ok).toBe(false)
+    expect(parseOpeningBalance('--3', 'EUR').ok).toBe(false)
   })
 })
 

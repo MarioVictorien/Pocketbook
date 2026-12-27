@@ -54,6 +54,24 @@ export function parseAmount(input: string, currency: Currency): AmountParseResul
   return { ok: true, value }
 }
 
+/** Solde de départ : zéro et négatif (découvert) permis, mêmes règles de format sinon. */
+export function parseOpeningBalance(input: string, currency: Currency): AmountParseResult {
+  const trimmed = input.trim()
+  if (trimmed === '') {
+    return { ok: true, value: 0 }
+  }
+  const negative = trimmed.startsWith('-') || trimmed.startsWith('−')
+  const unsigned = negative ? trimmed.slice(1) : trimmed
+  if (/^[0\s.,]+$/.test(unsigned) && /\d/.test(unsigned)) {
+    return { ok: true, value: 0 }
+  }
+  const parsed = parseAmount(unsigned, currency)
+  if (!parsed.ok) {
+    return parsed
+  }
+  return { ok: true, value: negative ? -parsed.value : parsed.value }
+}
+
 function groupThousands(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f')
 }
