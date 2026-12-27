@@ -21,6 +21,10 @@ export function createApp({ store, timeZone, now }: AppOptions): Hono {
       onError: (context) => context.json({ error: 'Requête de synchronisation trop lourde.' }, 413),
     }),
     async (context) => {
+      // Exiger du JSON force le contrôle CORS du navigateur : un autre site ne peut rien envoyer.
+      if (!context.req.header('Content-Type')?.startsWith('application/json')) {
+        return context.json({ error: 'Le corps de la requête doit être du JSON.' }, 415);
+      }
       let body: unknown;
       try {
         body = await context.req.json();
