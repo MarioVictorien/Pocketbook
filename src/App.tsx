@@ -193,6 +193,7 @@ export function App() {
         position={isDialogOpen ? 'top-center' : 'bottom-center'}
         mobileOffset={{ bottom: '6rem' }}
         richColors
+        style={{ fontFamily: 'inherit' }}
         closeButton
         containerAriaLabel="Notifications"
       />

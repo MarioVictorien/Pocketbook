@@ -327,7 +327,7 @@ export function TransactionForm({ target, onClose }: TransactionFormProps) {
           onChange={(event) => change({ note: event.target.value })}
         />
 
-        <div className="flex gap-2 pt-1">
+        <div className="sticky -bottom-5 -mx-5 -mb-5 flex gap-2 bg-surface px-5 pt-2 pb-5">
           {target.mode === 'edit' ? (
             <Button variant="danger" onClick={() => void remove()}>
               <Trash2 className="size-4" />
