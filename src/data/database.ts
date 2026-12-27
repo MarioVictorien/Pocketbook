@@ -80,6 +80,21 @@ export async function readRecords(database: PocketbookDatabase): Promise<LocalRe
   return { records, unreadableCount };
 }
 
+// Lecture ciblée : enregistrer une opération ne doit pas relire tout l'historique.
+export async function readRecordsById(
+  database: PocketbookDatabase,
+  ids: string[],
+): Promise<Map<string, StoredRecord>> {
+  const recordById = new Map<string, StoredRecord>();
+  for (const value of await database.records.bulkGet(ids)) {
+    const parsedRecord = storedRecordSchema.safeParse(value);
+    if (parsedRecord.success) {
+      recordById.set(parsedRecord.data.id, parsedRecord.data);
+    }
+  }
+  return recordById;
+}
+
 export type LocalOutbox = { entries: OutboxEntry[]; unreadableCount: number };
 
 export async function readOutbox(database: PocketbookDatabase): Promise<LocalOutbox> {

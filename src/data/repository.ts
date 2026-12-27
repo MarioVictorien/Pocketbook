@@ -21,6 +21,7 @@ import {
   readMeta,
   readOutbox,
   readRecords,
+  readRecordsById,
   type PocketbookDatabase,
   type SyncMeta,
 } from './database.ts';
@@ -63,6 +64,16 @@ async function enqueue(
   await database.meta.put({ ...meta, lastUpdatedAt: mutation.updatedAt });
 }
 
+function listReferencedIds(content: EntityContent): string[] {
+  if (content.kind !== 'transaction') {
+    return [];
+  }
+  if (content.data.type === 'transfer') {
+    return [content.data.accountId, content.data.toAccountId];
+  }
+  return [content.data.accountId, content.data.categoryId];
+}
+
 async function saveContent(
   database: PocketbookDatabase,
   recordId: string,
@@ -74,8 +85,10 @@ async function saveContent(
     throw new BusinessError('Certaines informations sont invalides. Rien n’a été enregistré.');
   }
   await writeTransaction(database, async () => {
-    const { records } = await readRecords(database);
-    const recordById = new Map(records.map((record) => [record.id, record]));
+    const recordById = await readRecordsById(database, [
+      recordId,
+      ...listReferencedIds(parsedContent.data),
+    ]);
     const current = recordById.get(recordId);
     if (current?.deleted || (baseVersion !== null && !current)) {
       throw new BusinessError('Cet élément a été supprimé entre-temps. Rien n’a été enregistré.');
