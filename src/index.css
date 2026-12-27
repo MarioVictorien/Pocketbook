@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef2f5;
+  --fg: #0f172a;
+  --muted: #526071;
+  --line: #dde3ea;
+  --accent: #0f766e;
+  --accent-fg: #ffffff;
+  --accent-soft: #d5f0ec;
+  --income: #047857;
+  --expense: #b91c1c;
+  --warn: #b45309;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1120;
+  --surface: #121a2b;
+  --surface-2: #1a2438;
+  --fg: #e6edf5;
+  --muted: #9aa8bb;
+  --line: #26324a;
+  --accent: #2dd4bf;
+  --accent-fg: #04201d;
+  --accent-soft: #123a37;
+  --income: #4ade80;
+  --expense: #f87171;
+  --warn: #fbbf24;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-warn: var(--warn);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: 'tnum' 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(2 6 23 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+dialog[open] {
+  animation: dialog-in 160ms ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
+}
+
+.field {
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-accent;
+}
+
+.field[aria-invalid='true'] {
+  @apply border-expense;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50;
+}
+
+.btn-primary {
+  @apply bg-accent text-accent-fg hover:brightness-110;
+}
+
+.btn-ghost {
+  @apply border border-line bg-surface text-fg hover:bg-surface-2;
+}
+
+.btn-danger {
+  @apply bg-expense text-white hover:brightness-110;
+}
+
+.card {
+  @apply rounded-2xl border border-line bg-surface p-4 shadow-sm;
+}
+
+.label {
+  @apply mb-1 block text-sm font-medium text-fg;
+}
+
+.error-text {
+  @apply mt-1 text-sm text-expense;
+}
