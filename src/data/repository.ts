@@ -27,6 +27,24 @@ export async function saveRecord(draft: RecordDraft): Promise<void> {
   requestSync()
 }
 
+/** Plusieurs écritures en une transaction : tout est enregistré, ou rien. */
+export async function saveRecords(drafts: readonly RecordDraft[]): Promise<void> {
+  await loadClientState()
+  await db.transaction('rw', db.records, db.outbox, db.meta, async () => {
+    const state = await loadClientState()
+    let clock = state.clock
+    for (const draft of drafts) {
+      const stamped = nextVersion(clock, Date.now(), state.deviceId)
+      clock = stamped.state
+      const record: SyncRecord = { ...draft, version: stamped.version }
+      await db.records.put(toStored(record))
+      await db.outbox.put(toStored(record))
+    }
+    await db.meta.put({ ...state, clock })
+  })
+  requestSync()
+}
+
 export async function saveAccount(id: string, data: AccountData): Promise<void> {
   await saveRecord({ kind: 'account', id, deleted: false, data })
 }

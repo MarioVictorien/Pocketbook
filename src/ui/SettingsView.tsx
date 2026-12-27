@@ -1,10 +1,12 @@
-import { Download, Moon, Sun, Trash2, Upload } from 'lucide-react'
+import { Download, Moon, Sparkles, Sun, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { toast } from 'sonner'
+import { todayInTimeZone } from '../../shared/dates'
 import { exportFileSchema } from '../../shared/schemas'
 import type { ExportFile, SyncRecord } from '../../shared/types'
+import { buildDemoData } from '../domain/demoData'
 import { db, parseStored } from '../data/db'
-import { clearAllData, replaceAllData } from '../data/repository'
+import { clearAllData, newId, replaceAllData, saveRecords } from '../data/repository'
 import type { AppData } from '../data/useAppData'
 import { ConfirmDialog } from './Modal'
 
@@ -70,6 +72,22 @@ export function SettingsView({ data, dark, onToggleTheme }: Props) {
     setPendingImport(null)
   }
 
+  async function handleDemo() {
+    const drafts = buildDemoData({
+      today: todayInTimeZone(data.timeZone, new Date()),
+      existingCategoryIds: new Set(data.categories.map((category) => category.id)),
+      budgetedCategoryIds: new Set(data.budgets.map((budget) => budget.categoryId)),
+      newId,
+    })
+    try {
+      await saveRecords(drafts)
+      toast.success(`${drafts.length} éléments de démonstration ajoutés`)
+    } catch (error) {
+      console.error(error)
+      toast.error('Échec de l’ajout des données de démonstration : rien n’a été enregistré')
+    }
+  }
+
   async function confirmClearAll() {
     await clearAllData()
     setConfirmClear(false)
@@ -103,6 +121,17 @@ export function SettingsView({ data, dark, onToggleTheme }: Props) {
           <input id="import-file" ref={fileInput} type="file" accept="application/json,.json" className="sr-only" onChange={(event) => void handleFile(event)} />
         </div>
         {importError !== null && <p className="error-text" role="alert">{importError}</p>}
+      </section>
+
+      <section className="card space-y-3">
+        <h3 className="font-semibold">Données de démonstration</h3>
+        <p className="text-sm text-muted">
+          Ajoute quatre comptes (euros et ariary), trois mois d’opérations avec virements, et trois budgets. Vos données actuelles sont conservées ; tout se
+          retire avec « Tout effacer ».
+        </p>
+        <button type="button" className="btn btn-ghost" onClick={() => void handleDemo()}>
+          <Sparkles size={16} aria-hidden /> Ajouter les données de démonstration
+        </button>
       </section>
 
       <section className="card space-y-3 border-expense/40">
