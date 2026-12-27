@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #f4f7f6;
+  --surface: #ffffff;
+  --sunken: #edf2f0;
+  --ink: #14211d;
+  --muted: #55665f;
+  --line: #dde5e2;
+  --control: #7f918a;
+  --accent: #0f6b57;
+  --accent-hover: #0b5746;
+  --accent-soft: #dcefe9;
+  --on-accent: #ffffff;
+  --income: #11704c;
+  --expense: #ab3327;
+  --danger: #b3261e;
+  --danger-soft: #fbe6e4;
+  --warning: #8a5300;
+  --warning-soft: #fdf0d8;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0d1412;
+  --surface: #151e1b;
+  --sunken: #1d2925;
+  --ink: #e7efec;
+  --muted: #9db0a8;
+  --line: #27342f;
+  --control: #6b7f77;
+  --accent: #5cc9a9;
+  --accent-hover: #79d8bc;
+  --accent-soft: #17382f;
+  --on-accent: #06201a;
+  --income: #66d1a3;
+  --expense: #f39c92;
+  --danger: #f5968c;
+  --danger-soft: #3c1d1a;
+  --warning: #f0bd6a;
+  --warning-soft: #372a12;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-overlay-in: overlay-in 160ms ease-out;
+  --animate-sheet-in: sheet-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-dialog-in: dialog-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  select,
+  label[for],
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .amount {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

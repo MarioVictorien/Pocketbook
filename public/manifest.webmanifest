@@ -1,0 +1,11 @@
+{
+  "name": "Pocketbook",
+  "short_name": "Pocketbook",
+  "description": "Suivi de finances personnelles, avec ou sans réseau",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#0f6b57",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

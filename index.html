@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Suivi de finances personnelles, avec ou sans réseau" />
+    <meta name="theme-color" content="#0f6b57" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Pocketbook</title>
+    <script>
+      // Avant le premier affichage, pour éviter un éclair clair en thème sombre.
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('pocketbook-theme');
+        } catch (error) {}
+        var isDark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
