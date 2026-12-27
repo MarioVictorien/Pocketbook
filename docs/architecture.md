@@ -45,6 +45,7 @@
 
 ## Pièges
 
+- Écran vide au lancement : `useLiveQuery` appelait `loadClientState`, qui ouvre une transaction en écriture, interdite par Dexie dans une requête vivante. Correctif : `readClientState`, en lecture seule.
 - Motif `data` dans `.gitignore` : masquait aussi `src/data`. Correctif : `/data`.
 - `@apply` d'une classe maison (`btn`) refusé par Tailwind 4 : combiner les classes dans le JSX (`btn btn-primary`).
 - Les tests utilisent Node, les sources client le DOM : `tsconfig.json` exclut les tests, `tsconfig.server.json` les vérifie avec les types Node.
