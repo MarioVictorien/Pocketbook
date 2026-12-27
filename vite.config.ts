@@ -15,6 +15,8 @@ export default defineConfig(({ mode, command }) => {
       // Un seul fichier, voulu : l'app doit être entièrement en cache dès la première visite.
       build: { chunkSizeWarningLimit: 800 },
       test: {
+        // node:sqlite s'annonce encore comme expérimental à chaque démarrage.
+        execArgv: ['--disable-warning=ExperimentalWarning'],
         setupFiles: ['fake-indexeddb/auto'],
         include: ['tests/**/*.test.{ts,tsx}'],
         coverage: {

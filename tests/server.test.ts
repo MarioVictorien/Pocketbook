@@ -91,6 +91,19 @@ describe('API de synchronisation', () => {
     expect(response.status).toBe(400);
   });
 
+  it('annule toute la transaction si une étape échoue', () => {
+    const before = store.readState();
+    expect(() =>
+      store.runInTransaction(() => {
+        store.markMutationApplied('m1');
+        store.replaceAll([], 'autre');
+        throw new Error('coupure');
+      }),
+    ).toThrow('coupure');
+    expect(store.readState()).toEqual(before);
+    expect(store.markMutationApplied('m1')).toBe(true);
+  });
+
   it('n’applique pas deux fois le même lot', async () => {
     await post(request(accountMutation()));
     const revision = store.readState().revision;

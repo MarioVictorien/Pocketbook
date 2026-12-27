@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import { v7 as createId } from 'uuid';
 import { z } from 'zod';
 import { defaultCategoryRecords } from '../shared/defaultCategories.ts';
@@ -14,12 +14,12 @@ const contentRowSchema = z.object({ content: z.string() });
 export type ServerState = { databaseId: string; epoch: string; revision: number };
 
 export class RecordStore {
-  readonly #database: Database.Database;
+  readonly #database: DatabaseSync;
 
   constructor(filePath: string) {
-    this.#database = new Database(filePath);
-    this.#database.pragma('journal_mode = WAL');
-    this.#database.pragma('synchronous = FULL');
+    this.#database = new DatabaseSync(filePath);
+    this.#database.exec('PRAGMA journal_mode = WAL');
+    this.#database.exec('PRAGMA synchronous = FULL');
     this.#createTables();
   }
 
@@ -61,9 +61,17 @@ export class RecordStore {
     });
   }
 
-  // « immediate » prend le verrou d'écriture d'emblée : deux requêtes ne s'entrelacent jamais.
+  // « IMMEDIATE » prend le verrou d'écriture d'emblée : deux requêtes ne s'entrelacent jamais.
   runInTransaction<Result>(action: () => Result): Result {
-    return this.#database.transaction(action).immediate();
+    this.#database.exec('BEGIN IMMEDIATE');
+    try {
+      const result = action();
+      this.#database.exec('COMMIT');
+      return result;
+    } catch (error) {
+      this.#database.exec('ROLLBACK');
+      throw error;
+    }
   }
 
   readState(): ServerState {

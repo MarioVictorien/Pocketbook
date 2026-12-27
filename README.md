@@ -41,7 +41,7 @@ npm run lint              # règles ESLint
 npm run typecheck         # types seuls
 ```
 
-121 tests. Les tests de synchronisation font dialoguer deux ou trois appareils simulés (IndexedDB en
+122 tests. Les tests de synchronisation font dialoguer deux ou trois appareils simulés (IndexedDB en
 mémoire) avec le vrai serveur : coupures après traitement, conflits dans les deux ordres d'arrivée,
 effacement, import, perte de la base du serveur, échanges désordonnés.
 
