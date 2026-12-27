@@ -74,8 +74,6 @@ export const transactionSchema = z
     message: 'Un virement relie deux comptes différents',
   });
 
-const entityKindSchema = z.enum(['account', 'category', 'transaction']);
-
 export const entityContentSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('account'), data: accountSchema }),
   z.strictObject({ kind: z.literal('category'), data: categorySchema }),
@@ -224,7 +222,6 @@ export type CategoryIcon = z.infer<typeof categoryIconSchema>;
 export type Account = z.infer<typeof accountSchema>;
 export type Category = z.infer<typeof categorySchema>;
 export type Transaction = z.infer<typeof transactionSchema>;
-export type EntityKind = z.infer<typeof entityKindSchema>;
 export type EntityContent = z.infer<typeof entityContentSchema>;
 export type ConflictReason = z.infer<typeof conflictReasonSchema>;
 export type Conflict = z.infer<typeof conflictSchema>;
