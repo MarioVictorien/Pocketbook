@@ -46,7 +46,7 @@ export async function synchronizeOnce(
     }
     if (unreadableCount > 0) {
       throw new SyncRefusedError(
-        `${unreadableCount} modification(s) illisible(s) sur cet appareil ne peuvent pas partir.`,
+        `Modifications illisibles sur cet appareil, qui ne peuvent pas partir : ${unreadableCount}.`,
       );
     }
     if ((await database.outbox.count()) === 0) {

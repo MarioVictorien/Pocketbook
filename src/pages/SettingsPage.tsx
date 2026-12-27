@@ -14,6 +14,7 @@ import {
 import { useAppData } from '../data/AppData.tsx';
 import { buildBackup, parseBackup } from '../data/backup.ts';
 import { eraseAllData, replaceAllData } from '../data/repository.ts';
+import { plural } from '../lib/plural.ts';
 import { runAction } from '../lib/runAction.ts';
 import type { ThemeChoice } from '../lib/theme.ts';
 import { computeSyncStatus } from '../sync/syncStatus.ts';
@@ -180,7 +181,7 @@ function BackupCard() {
       {backupToImport ? (
         <ConfirmDialog
           title="Remplacer toutes les données ?"
-          description={`Le fichier contient ${backupToImport.data.accounts.length} compte(s) et ${backupToImport.data.transactions.length} opération(s). Il remplacera tout ce qui existe, sur cet appareil et sur tous les appareils synchronisés.`}
+          description={`Le fichier contient ${plural(backupToImport.data.accounts.length, 'compte', 'comptes')} et ${plural(backupToImport.data.transactions.length, 'opération', 'opérations')}. Il remplacera tout ce qui existe, sur cet appareil et sur tous les appareils synchronisés.`}
           confirmLabel="Tout remplacer"
           onConfirm={() => importData(backupToImport)}
           onClose={() => setBackupToImport(null)}

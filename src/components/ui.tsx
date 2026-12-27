@@ -123,9 +123,21 @@ export function FieldError({ id, message }: { id: string; message: string | unde
 type FieldTextProps = { label: string; error?: string | undefined; hint?: string | undefined };
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> &
-  FieldTextProps & { suffix?: string | undefined };
+  FieldTextProps & {
+    suffix?: string | undefined;
+    shortcuts?: { label: string; onSelect: () => void }[];
+  };
 
-export function TextField({ label, error, hint, suffix, className, id, ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  hint,
+  suffix,
+  shortcuts,
+  className,
+  id,
+  ...props
+}: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
@@ -154,6 +166,20 @@ export function TextField({ label, error, hint, suffix, className, id, ...props 
           </span>
         ) : null}
       </div>
+      {shortcuts ? (
+        <div className="mt-1 flex gap-1">
+          {shortcuts.map((shortcut) => (
+            <button
+              key={shortcut.label}
+              type="button"
+              onClick={shortcut.onSelect}
+              className="min-h-8 rounded-lg px-2 text-xs font-semibold text-accent hover:bg-accent-soft"
+            >
+              {shortcut.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {hint ? (
         <p id={hintId} className="mt-1.5 text-xs text-muted">
           {hint}

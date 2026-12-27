@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { Trash2, Wallet } from 'lucide-react';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
-import { formatFrenchDate, monthOf } from '../../shared/dates.ts';
+import { formatFrenchDate, monthOf, previousDay } from '../../shared/dates.ts';
 import { currencySymbol, formatAmount } from '../../shared/money.ts';
 import { MAX_NOTE_LENGTH, type Transaction } from '../../shared/schemas.ts';
 import { useAppData } from '../data/AppData.tsx';
@@ -62,8 +62,10 @@ export function TransactionForm({ target, onClose }: TransactionFormProps) {
       return emptyFormValues(findDefaultAccountId(accounts, transactions), today);
     }
     const transaction = target.mode === 'edit' ? target.item.data : target.transaction;
-    const account = accounts.find(({ id }) => id === transaction.accountId)?.data;
-    return formValuesFrom(transaction, account);
+    return formValuesFrom(
+      transaction,
+      accounts.some(({ id }) => id === transaction.accountId),
+    );
   });
 
   let title = 'Nouvelle opération';
@@ -137,8 +139,7 @@ export function TransactionForm({ target, onClose }: TransactionFormProps) {
     if (!isSaved) {
       return;
     }
-    const currency = accounts.find(({ id }) => id === transaction.accountId)?.data.currency;
-    const amountText = currency ? formatAmount(transaction.amount, currency) : '';
+    const amountText = formatAmount(transaction.amount, transaction.currency);
     const message = `${transactionTypeLabel(transaction.type)} de ${amountText} : enregistré`;
     const transactionMonth = monthOf(transaction.date);
     if (transactionMonth === month) {
@@ -308,6 +309,13 @@ export function TransactionForm({ target, onClose }: TransactionFormProps) {
             value={values.date}
             error={errors.date}
             onChange={(event) => change({ date: event.target.value })}
+            shortcuts={[
+              { label: 'Aujourd’hui', onSelect: () => change({ date: formatFrenchDate(today) }) },
+              {
+                label: 'Hier',
+                onSelect: () => change({ date: formatFrenchDate(previousDay(today)) }),
+              },
+            ]}
           />
         </div>
 

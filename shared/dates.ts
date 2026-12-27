@@ -91,6 +91,12 @@ export function formatMonth(month: IsoMonth): string {
   return `${MONTH_NAMES[Number(monthNumber) - 1]} ${year}`;
 }
 
+export function previousDay(day: IsoDay): IsoDay {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
 const WEEKDAY_NAMES = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
 export function weekdayName(day: IsoDay): string {

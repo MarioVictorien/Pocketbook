@@ -12,6 +12,7 @@ import { MonthNavigator } from '../components/MonthNavigator.tsx';
 import { TransactionRow } from '../components/TransactionRow.tsx';
 import { Button, Card, EmptyState, PageHeader, SelectField } from '../components/ui.tsx';
 import { useAppData } from '../data/AppData.tsx';
+import { plural } from '../lib/plural.ts';
 
 export function TransactionsPage() {
   const { accounts, categories, transactions } = useAppData();
@@ -87,7 +88,9 @@ export function TransactionsPage() {
 
       {hasFilters && visibleTransactions.length > 0 ? (
         <div className="mb-3 flex items-center justify-between text-sm text-muted">
-          <p role="status">{visibleTransactions.length} opération(s) trouvée(s)</p>
+          <p role="status">
+            {plural(visibleTransactions.length, 'opération trouvée', 'opérations trouvées')}
+          </p>
           <Button variant="ghost" onClick={() => setFilters(NO_FILTERS)}>
             Effacer les filtres
           </Button>

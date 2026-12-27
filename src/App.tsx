@@ -23,6 +23,7 @@ import { SyncIndicator } from './components/SyncIndicator.tsx';
 import { TransactionForm } from './components/TransactionForm.tsx';
 import { Button } from './components/ui.tsx';
 import { useAppData } from './data/AppData.tsx';
+import { plural } from './lib/plural.ts';
 import { useTheme } from './lib/theme.ts';
 import { AccountsPage } from './pages/AccountsPage.tsx';
 import { CategoriesPage } from './pages/CategoriesPage.tsx';
@@ -226,7 +227,8 @@ function Notices() {
       {conflicts.length > 0 ? (
         <NoticeBanner>
           <span className="flex-1">
-            {conflicts.length} modification(s) écartée(s) pendant la synchronisation.
+            {plural(conflicts.length, 'modification écartée', 'modifications écartées')} pendant la
+            synchronisation.
           </span>
           <Link to="/reglages" className="font-semibold underline underline-offset-2">
             Examiner
@@ -235,8 +237,8 @@ function Notices() {
       ) : null}
       {unreadableCount > 0 ? (
         <NoticeBanner>
-          {unreadableCount} enregistrement(s) illisible(s) sur cet appareil : ils sont ignorés dans
-          les calculs.
+          {plural(unreadableCount, 'enregistrement illisible', 'enregistrements illisibles')} sur
+          cet appareil, sans effet sur les calculs.
         </NoticeBanner>
       ) : null}
     </>
