@@ -26,6 +26,7 @@ export function AccountForm({ item, onClose }: AccountFormProps) {
     item ? formatAmountForInput(item.data.openingBalance, item.data.currency) : '0',
   );
   const [errors, setErrors] = useState<{ name?: string; openingBalance?: string }>({});
+  const [isSaving, setIsSaving] = useState(false);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -55,12 +56,14 @@ export function AccountForm({ item, onClose }: AccountFormProps) {
       archived: item?.data.archived ?? false,
       createdAt: item?.data.createdAt ?? Date.now(),
     };
+    setIsSaving(true);
     const isSaved = await runAction('Le compte n’a pas pu être enregistré.', () => {
       if (item) {
         return updateRecord(database, item.id, item.version, { kind: 'account', data });
       }
       return createRecord(database, { kind: 'account', data });
     });
+    setIsSaving(false);
     if (isSaved) {
       toast.success(item ? 'Compte modifié' : `Compte « ${trimmedName} » créé`);
       onClose();
@@ -105,7 +108,7 @@ export function AccountForm({ item, onClose }: AccountFormProps) {
           error={errors.openingBalance}
           onChange={(event) => setOpeningBalance(event.target.value)}
         />
-        <Button type="submit" variant="primary" className="w-full">
+        <Button type="submit" variant="primary" disabled={isSaving} className="w-full">
           {item ? 'Enregistrer' : 'Créer le compte'}
         </Button>
       </form>

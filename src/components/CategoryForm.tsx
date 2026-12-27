@@ -38,6 +38,7 @@ export function CategoryForm({ item, kind, onClose }: CategoryFormProps) {
     existingBudget ? formatAmountForInput(existingBudget.amount, existingBudget.currency) : '',
   );
   const [errors, setErrors] = useState<{ name?: string; budget?: string }>({});
+  const [isSaving, setIsSaving] = useState(false);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -75,12 +76,14 @@ export function CategoryForm({ item, kind, onClose }: CategoryFormProps) {
       budget,
       createdAt: item?.data.createdAt ?? Date.now(),
     };
+    setIsSaving(true);
     const isSaved = await runAction('La catégorie n’a pas pu être enregistrée.', () => {
       if (item) {
         return updateRecord(database, item.id, item.version, { kind: 'category', data });
       }
       return createRecord(database, { kind: 'category', data });
     });
+    setIsSaving(false);
     if (isSaved) {
       toast.success(item ? 'Catégorie modifiée' : `Catégorie « ${trimmedName} » créée`);
       onClose();
@@ -159,7 +162,7 @@ export function CategoryForm({ item, kind, onClose }: CategoryFormProps) {
             </SelectField>
           </div>
         ) : null}
-        <Button type="submit" variant="primary" className="w-full">
+        <Button type="submit" variant="primary" disabled={isSaving} className="w-full">
           {item ? 'Enregistrer' : 'Créer la catégorie'}
         </Button>
       </form>
