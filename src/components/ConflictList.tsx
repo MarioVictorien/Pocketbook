@@ -79,11 +79,11 @@ function ConflictRow({ conflict }: { conflict: Versioned<Conflict> }) {
       <p className="font-medium">{describeReason(reason)}</p>
       <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-muted">
         <dt>Écarté</dt>
-        <dd className="text-ink">{describeContent(discarded, accounts, categories)}</dd>
+        <dd className="text-ink">{describeContent(discarded, categories)}</dd>
         {kept ? (
           <>
             <dt>Gardé</dt>
-            <dd className="text-ink">{describeContent(kept, accounts, categories)}</dd>
+            <dd className="text-ink">{describeContent(kept, categories)}</dd>
           </>
         ) : null}
       </dl>

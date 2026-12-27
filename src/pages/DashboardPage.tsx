@@ -240,9 +240,9 @@ function AccountBalances() {
 }
 
 function BudgetsCard() {
-  const { accounts, transactions, categories } = useAppData();
+  const { transactions, categories } = useAppData();
   const { month } = useInterface();
-  const budgets = computeBudgets(categories, accounts, transactions, month);
+  const budgets = computeBudgets(categories, transactions, month);
   return (
     <Card>
       <CardTitle

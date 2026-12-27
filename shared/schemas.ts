@@ -59,6 +59,8 @@ export const categorySchema = z
 
 const transactionBase = {
   accountId: idSchema,
+  // Celle du compte : sans elle, le montant devient illisible si le compte disparaît.
+  currency: currencySchema,
   amount: positiveAmountSchema,
   date: daySchema,
   note: z.string().max(MAX_NOTE_LENGTH),

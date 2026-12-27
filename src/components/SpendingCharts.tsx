@@ -9,8 +9,8 @@ import { CategoryIcon } from './CategoryIcon.tsx';
 type SpendingChartProps = { month: IsoMonth; currency: Currency };
 
 export function CategoryChart({ month, currency }: SpendingChartProps) {
-  const { accounts, transactions, categories } = useAppData();
-  const spending = spendingByCategory(accounts, transactions, month, currency);
+  const { transactions, categories } = useAppData();
+  const spending = spendingByCategory(transactions, month, currency);
   const total = spending.reduce((sum, entry) => sum + entry.amount, 0);
   const largestAmount = spending[0]?.amount ?? 0;
   return (
@@ -47,9 +47,9 @@ function dayOf(month: IsoMonth, index: number): string {
 }
 
 export function DailyChart({ month, currency }: SpendingChartProps) {
-  const { accounts, transactions } = useAppData();
+  const { transactions } = useAppData();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const amounts = spendingByDay(accounts, transactions, month, currency, daysInMonth(month));
+  const amounts = spendingByDay(transactions, month, currency, daysInMonth(month));
   const largestAmount = Math.max(...amounts);
   const shownIndex = hoveredIndex ?? amounts.indexOf(largestAmount);
   const shownDay = dayOf(month, shownIndex);

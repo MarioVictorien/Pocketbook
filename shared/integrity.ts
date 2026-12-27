@@ -59,6 +59,9 @@ export function findReferenceProblem(
   if (!account) {
     return 'account-missing';
   }
+  if (transaction.currency !== account.currency) {
+    return 'invalid-change';
+  }
   if (transaction.type === 'transfer') {
     const destination = findAccount(findRecord, transaction.toAccountId);
     if (!destination) {

@@ -1,12 +1,6 @@
 import { isInMonth, type IsoMonth } from './dates.ts';
 import type { Currency } from './money.ts';
-import type {
-  Account,
-  AccountItem,
-  CategoryItem,
-  Transaction,
-  TransactionItem,
-} from './schemas.ts';
+import type { AccountItem, CategoryItem, Transaction, TransactionItem } from './schemas.ts';
 
 export function balanceEffect(transaction: Transaction, accountId: string): number {
   if (transaction.type === 'transfer') {
@@ -52,17 +46,12 @@ export function computeBalances(
 
 export type CurrencySummary = { currency: Currency; income: number; expense: number };
 
-function accountsById(accounts: AccountItem[]): Map<string, Account> {
-  return new Map(accounts.map((account) => [account.id, account.data]));
-}
-
 // Une ligne par devise utilisée par un compte ou par une opération du mois, jamais de total commun.
 export function summarizeMonth(
   accounts: AccountItem[],
   transactions: TransactionItem[],
   month: IsoMonth,
 ): CurrencySummary[] {
-  const accountById = accountsById(accounts);
   const totals: Record<Currency, CurrencySummary> = {
     MGA: { currency: 'MGA', income: 0, expense: 0 },
     EUR: { currency: 'EUR', income: 0, expense: 0 },
@@ -74,12 +63,11 @@ export function summarizeMonth(
     }
   }
   for (const { data: transaction } of transactions) {
-    const account = accountById.get(transaction.accountId);
-    if (!account || transaction.type === 'transfer' || !isInMonth(transaction.date, month)) {
+    if (transaction.type === 'transfer' || !isInMonth(transaction.date, month)) {
       continue;
     }
-    visibleCurrencies.add(account.currency);
-    totals[account.currency][transaction.type] += transaction.amount;
+    visibleCurrencies.add(transaction.currency);
+    totals[transaction.currency][transaction.type] += transaction.amount;
   }
   return [totals.MGA, totals.EUR].filter((summary) => visibleCurrencies.has(summary.currency));
 }
@@ -87,18 +75,17 @@ export function summarizeMonth(
 export type CategorySpending = { categoryId: string; amount: number };
 
 export function spendingByCategory(
-  accounts: AccountItem[],
   transactions: TransactionItem[],
   month: IsoMonth,
   currency: Currency,
 ): CategorySpending[] {
-  const accountById = accountsById(accounts);
   const amounts = new Map<string, number>();
   for (const { data: transaction } of transactions) {
-    if (transaction.type !== 'expense' || !isInMonth(transaction.date, month)) {
-      continue;
-    }
-    if (accountById.get(transaction.accountId)?.currency !== currency) {
+    if (
+      transaction.type !== 'expense' ||
+      transaction.currency !== currency ||
+      !isInMonth(transaction.date, month)
+    ) {
       continue;
     }
     const previousAmount = amounts.get(transaction.categoryId) ?? 0;
@@ -110,19 +97,18 @@ export function spendingByCategory(
 }
 
 export function spendingByDay(
-  accounts: AccountItem[],
   transactions: TransactionItem[],
   month: IsoMonth,
   currency: Currency,
   dayCount: number,
 ): number[] {
-  const accountById = accountsById(accounts);
   const amounts = new Array<number>(dayCount).fill(0);
   for (const { data: transaction } of transactions) {
-    if (transaction.type !== 'expense' || !isInMonth(transaction.date, month)) {
-      continue;
-    }
-    if (accountById.get(transaction.accountId)?.currency !== currency) {
+    if (
+      transaction.type !== 'expense' ||
+      transaction.currency !== currency ||
+      !isInMonth(transaction.date, month)
+    ) {
       continue;
     }
     const dayIndex = Number(transaction.date.slice(8)) - 1;
@@ -151,13 +137,12 @@ export type BudgetStatus = {
 
 export function computeBudgets(
   categories: CategoryItem[],
-  accounts: AccountItem[],
   transactions: TransactionItem[],
   month: IsoMonth,
 ): BudgetStatus[] {
   const spendingByCurrency: Record<Currency, CategorySpending[]> = {
-    MGA: spendingByCategory(accounts, transactions, month, 'MGA'),
-    EUR: spendingByCategory(accounts, transactions, month, 'EUR'),
+    MGA: spendingByCategory(transactions, month, 'MGA'),
+    EUR: spendingByCategory(transactions, month, 'EUR'),
   };
   const statuses: BudgetStatus[] = [];
   for (const category of categories) {

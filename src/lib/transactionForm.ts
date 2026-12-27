@@ -2,7 +2,6 @@ import { formatFrenchDate, parseFrenchDate, type IsoDay } from '../../shared/dat
 import { formatAmountForInput, parseAmount } from '../../shared/money.ts';
 import {
   MAX_NOTE_LENGTH,
-  type Account,
   type AccountItem,
   type CategoryItem,
   type Transaction,
@@ -54,12 +53,12 @@ export function emptyFormValues(accountId: string, today: IsoDay): TransactionFo
 
 export function formValuesFrom(
   transaction: Transaction,
-  account: Account | undefined,
+  isAccountAvailable: boolean,
 ): TransactionFormValues {
   return {
     type: transaction.type,
-    amount: account ? formatAmountForInput(transaction.amount, account.currency) : '',
-    accountId: account ? transaction.accountId : '',
+    amount: formatAmountForInput(transaction.amount, transaction.currency),
+    accountId: isAccountAvailable ? transaction.accountId : '',
     toAccountId: transaction.type === 'transfer' ? transaction.toAccountId : '',
     categoryId: transaction.type === 'transfer' ? '' : transaction.categoryId,
     date: formatFrenchDate(transaction.date),
@@ -123,11 +122,12 @@ export function validateTransactionForm(
     }
   }
 
-  if (Object.keys(errors).length > 0 || !amount.ok || !date.ok) {
+  if (Object.keys(errors).length > 0 || !account || !amount.ok || !date.ok) {
     return { ok: false, errors };
   }
   const common = {
     accountId: values.accountId,
+    currency: account.data.currency,
     amount: amount.value,
     date: date.value,
     note,

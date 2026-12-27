@@ -16,12 +16,22 @@ export function buildExpense(
   categoryId = 'category-groceries',
   note = '',
 ): Transaction {
-  return { type: 'expense', accountId, categoryId, amount, date, note, createdAt: 1 };
+  return {
+    type: 'expense',
+    accountId,
+    currency: 'EUR',
+    categoryId,
+    amount,
+    date,
+    note,
+    createdAt: 1,
+  };
 }
 
 export function buildIncome(accountId: string, amount: number, date = '2026-12-10'): Transaction {
   return {
     type: 'income',
+    currency: 'EUR',
     accountId,
     categoryId: 'category-salary',
     amount,
@@ -37,5 +47,14 @@ export function buildTransfer(
   amount: number,
   date = '2026-12-10',
 ): Transaction {
-  return { type: 'transfer', accountId, toAccountId, amount, date, note: '', createdAt: 1 };
+  return {
+    type: 'transfer',
+    accountId,
+    currency: 'EUR',
+    toAccountId,
+    amount,
+    date,
+    note: '',
+    createdAt: 1,
+  };
 }

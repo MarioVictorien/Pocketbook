@@ -18,7 +18,7 @@ export function TransactionRow({ item, isDateVisible = false }: TransactionRowPr
     return null;
   }
 
-  const amountText = formatAmount(transaction.amount, account.currency);
+  const amountText = formatAmount(transaction.amount, transaction.currency);
   let title: string;
   let details: string;
   let signedAmount: string;

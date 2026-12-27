@@ -1,11 +1,6 @@
 import { formatFrenchDate } from '../../shared/dates.ts';
 import { formatAmount } from '../../shared/money.ts';
-import type {
-  AccountItem,
-  CategoryItem,
-  ConflictReason,
-  EntityContent,
-} from '../../shared/schemas.ts';
+import type { CategoryItem, ConflictReason, EntityContent } from '../../shared/schemas.ts';
 
 export function describeReason(reason: ConflictReason): string {
   if (reason === 'concurrent-edit') {
@@ -32,11 +27,7 @@ export function describeReason(reason: ConflictReason): string {
   return 'Modification incompatible avec les données actuelles.';
 }
 
-export function describeContent(
-  content: EntityContent | null,
-  accounts: AccountItem[],
-  categories: CategoryItem[],
-): string {
+export function describeContent(content: EntityContent | null, categories: CategoryItem[]): string {
   if (content === null) {
     return 'suppression';
   }
@@ -52,11 +43,7 @@ export function describeContent(
   }
 
   const transaction = content.data;
-  const account = accounts.find(({ id }) => id === transaction.accountId)?.data;
-  // Compte disparu : sa devise est inconnue, afficher un montant brut serait trompeur.
-  const amountText = account
-    ? formatAmount(transaction.amount, account.currency)
-    : `${transaction.amount} (plus petite unité, compte supprimé)`;
+  const amountText = formatAmount(transaction.amount, transaction.currency);
   let subject = 'virement';
   if (transaction.type !== 'transfer') {
     const category = categories.find(({ id }) => id === transaction.categoryId)?.data;

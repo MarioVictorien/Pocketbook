@@ -8,7 +8,7 @@ import {
   summarizeMonth,
   wholePercentage,
 } from '../shared/finance.ts';
-import type { AccountItem, TransactionItem } from '../shared/schemas.ts';
+import type { AccountItem, Transaction, TransactionItem } from '../shared/schemas.ts';
 import {
   buildAccount,
   buildCategory,
@@ -27,6 +27,10 @@ function items(...transactions: TransactionItem['data'][]): TransactionItem[] {
   return transactions.map((data, index) => ({ id: `transaction-${index}`, data }));
 }
 
+function inAriary(transaction: Transaction): Transaction {
+  return { ...transaction, currency: 'MGA' };
+}
+
 describe('soldes', () => {
   it('additionne départ, revenus, dépenses et virements', () => {
     const balances = computeBalances(
@@ -35,7 +39,7 @@ describe('soldes', () => {
         buildIncome('bank', 2_000_00),
         buildExpense('bank', 45_99),
         buildTransfer('bank', 'cash', 100_00),
-        buildExpense('mvola', 12_000),
+        inAriary(buildExpense('mvola', 12_000)),
       ),
     );
     expect(balances.get('bank')).toBe(100_00 + 2_000_00 - 45_99 - 100_00);
@@ -63,7 +67,7 @@ describe('totaux du mois', () => {
     buildExpense('bank', 30_00, '2026-12-31'),
     buildExpense('cash', 5_00, '2026-12-31', 'category-transport'),
     buildExpense('bank', 99_00, '2026-11-30'),
-    buildExpense('mvola', 7_000, '2026-12-02'),
+    inAriary(buildExpense('mvola', 7_000, '2026-12-02')),
     buildTransfer('bank', 'cash', 500_00, '2026-12-05'),
   );
 
@@ -83,11 +87,11 @@ describe('totaux du mois', () => {
   });
 
   it('répartit les dépenses par catégorie et par jour', () => {
-    expect(spendingByCategory(accounts, transactions, '2026-12', 'EUR')).toEqual([
+    expect(spendingByCategory(transactions, '2026-12', 'EUR')).toEqual([
       { categoryId: 'category-groceries', amount: 30_00 },
       { categoryId: 'category-transport', amount: 5_00 },
     ]);
-    const days = spendingByDay(accounts, transactions, '2026-12', 'EUR', 31);
+    const days = spendingByDay(transactions, '2026-12', 'EUR', 31);
     expect(days[30]).toBe(35_00);
     expect(days.slice(0, 30).every((amount) => amount === 0)).toBe(true);
   });
@@ -103,11 +107,10 @@ describe('budgets', () => {
   it('ne compte que la catégorie, la devise et le mois', () => {
     const budgets = computeBudgets(
       categories,
-      accounts,
       items(
         buildExpense('bank', 60_00, '2026-12-01', 'food'),
         buildExpense('cash', 40_01, '2026-12-31', 'food'),
-        buildExpense('mvola', 9_999, '2026-12-31', 'food'),
+        inAriary(buildExpense('mvola', 9_999, '2026-12-31', 'food')),
         buildExpense('bank', 80_00, '2026-11-30', 'food'),
         buildTransfer('bank', 'cash', 70_00),
       ),
@@ -129,7 +132,6 @@ describe('budgets', () => {
   it('n’alerte pas à 100 % pile', () => {
     const [budget] = computeBudgets(
       categories,
-      accounts,
       items(buildExpense('bank', 100_00, '2026-12-01', 'food')),
       '2026-12',
     );
